@@ -27,7 +27,7 @@ function parameters(row){
  const fields=[
   ['控制方式',script?'人工脚本 · 原生动作接口':'GPT-6.3 Astra + Codex · 推理强度 medium'],
   ['预算上限',rounds+' 轮 × 每轮 '+limit+' 个动作，合计最多 '+rounds*limit+' 个'],
-  ['实际运行',row.rounds+' 轮 · '+row.moves+' 次动作请求 · '+(row.moves-failed)+' 次有执行步 · '+failed+' 次未执行'],
+  ['实际运行',row.rounds+' 轮 · '+row.moves+' 次动作请求 · 已执行 '+(row.moves-failed)+' 次 · 未执行 '+failed+' 次'],
   ['结束原因',stop],
   ['观测输入',input],
   ...(!script?[
