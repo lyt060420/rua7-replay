@@ -47,7 +47,8 @@ function card(row,initial=0){
  const find=selector=>box.querySelector(selector)
  find('h3').textContent=title
  find('.tag').textContent=titleOf(row)+(row.partial?' · 中断':'')
- find('.meta').textContent=row.rounds+' 轮　·　'+row.moves+' 个动作　·　'+(row.frames/10).toFixed(1)+' 秒'
+ find('.meta').textContent='实际 '+row.rounds+' 轮　·　'+row.moves+' 次动作请求　·　'+(row.frames/10).toFixed(1)+' 秒'
+ find('.note').insertAdjacentHTML('beforebegin',parameters(row))
  find('.note').textContent=row.partial?'仅包含中断前的 '+row.rounds+' 轮。':notes[row.folder]||(row.version==='v3'&&row.task==='07'?'人工确认成功。':'')+notes[row.task]
  const video=find('video')
  video.poster=base+'start.jpg'

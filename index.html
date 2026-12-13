@@ -42,6 +42,23 @@ video{width:100%;display:block;aspect-ratio:4/3;object-fit:contain;background:#0
 #notice:empty{display:none}
 footer{margin:24px 0 46px}
 @media(max-width:820px){#grid{grid-template-columns:1fr}.tabs{gap:6px}button,select{font-size:14px;padding:7px 10px}nav{gap:12px}article{padding:14px}header{padding:23px 0}.row{gap:5px}h3{font-size:17px}}
+#grid{align-items:start}
+.goal{border-left:3px solid #168572;padding:0 12px;margin:16px 0 12px;overflow-wrap:anywhere}
+.goal strong,.spec strong{font-size:13px;color:#006c5d}
+.goal p[lang]{font-size:16px;line-height:1.45;margin:4px 0}
+.translation,.spec,.overview{font-size:14px;color:#425c69}
+.budget{display:flex;flex-wrap:wrap;gap:6px}
+.budget span{font-size:13px;padding:3px 8px;background:#edf3f7;border-radius:5px}
+summary{cursor:pointer;color:#006858;font-weight:600;padding:10px 0}
+.spec{border-bottom:1px solid #e1eaec}
+.spec dl{display:grid;grid-template-columns:5em minmax(0,1fr);gap:7px 12px;margin:2px 0 12px}
+dt{color:#5d737f}dd{margin:0;overflow-wrap:anywhere}
+.template{border-top:1px solid #e1eaec}
+.template p{margin-bottom:10px}
+pre{font:13px/1.6 ui-monospace,monospace;background:#f4f7f8;padding:10px;border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0 14px}
+.overview{margin-top:6px}.overview[open]{padding-bottom:12px;border-bottom:1px solid #dce5ea}
+.overview div{overflow:auto}table{width:100%;min-width:570px;border-collapse:collapse;background:white;margin:4px 0 10px}
+td,th{padding:8px 12px;text-align:left;border-bottom:1px solid #e0e8ed}th{background:#e1efed}
 </style></head>
 <body>
 <header><div class="wrap">
@@ -51,10 +68,21 @@ footer{margin:24px 0 46px}
 </div></header>
 <main>
 <nav aria-label="版本与任务"><div class="tabs" id="tabs"></div><label>跨版本对比<select id="task" aria-label="按任务跨版本对比"><option value="">选择任务</option></select></label></nav>
+<details class="overview"><summary>各版本实验参数对照</summary>
+<div><table><thead><tr><th>版本</th><th>轮数上限</th><th>每轮动作上限</th><th>每项动作上限</th><th>控制与观测</th></tr></thead>
+<tbody>
+<tr><td>V2</td><td>4</td><td>16</td><td>64</td><td>当前三视角</td></tr>
+<tr><td>V3</td><td>10</td><td>32</td><td>320</td><td>当前三视角</td></tr>
+<tr><td>V4</td><td>50</td><td>3</td><td>150</td><td>前后两轮三视角与双臂状态</td></tr>
+<tr><td>V5 A</td><td>50</td><td>3</td><td>150</td><td>人工脚本和真实位姿，无模型调用</td></tr>
+<tr><td>V5 B</td><td>50</td><td>3</td><td>150</td><td>V4 输入加物体真实位姿与局部几何偏移</td></tr>
+<tr><td>V5 C</td><td>50</td><td>3</td><td>150</td><td>沿用 V4 输入</td></tr>
+</tbody></table></div>
+<p>模型组均使用 GPT-6.3 Astra + Codex，推理强度 medium。首轮只有当前画面。双臂同步动作计一次，返回空动作即停止。提示词由复现实验编写，录像下方的复核说明未作为任务指令发给模型。</p></details>
 <div class="info"><div class="title"><h2 id="heading"></h2><small id="count"></small></div><p id="intro"></p></div>
 <section id="grid" aria-label="仿真录像"></section>
 <footer>录像按 10 FPS 播放。完整回放保留连续动作，分轮录像首尾含短暂停帧。动作数含尝试后被拒绝的指令。中断记录单列，不计入完整回放数量。</footer>
 <noscript>请开启 JavaScript 以浏览各版回放。</noscript>
 </main><div id="notice" role="status"></div>
-<script src="./replays.js"></script><script src="./gallery.js"></script>
+<script src="./replays.js"></script><script src="./parameters.js?v=1"></script><script src="./gallery.js?v=2"></script>
 </body></html>
