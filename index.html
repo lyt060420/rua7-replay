@@ -1,27 +1,60 @@
-<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RUA-7 复测回放</title>
-<style>body{margin:4% auto;padding:0 4%;max-width:1140px;background:#f3f6fa;color:#152636;font:15px/1.7 system-ui}b,a{color:#006e64}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:20px}article{background:white;padding:20px;border:1px solid #dde4ec;border-radius:16px}img,video{width:100%;border-radius:10px;display:block;margin:12px 0}h2{font-size:18px;margin:0}small{float:right;color:#007568}button{border:0;background:#e0f4ee;border-radius:6px;padding:8px;margin:3px;cursor:pointer}p{color:#506176}button.selected{background:#006e64;color:white}button:hover{box-shadow:0 0 0 1px #006e64}video{aspect-ratio:4/3;background:#111}#stamp{font-weight:600;color:#006e64} @media(max-width:560px){body{margin:24px 12px;padding:0}article{padding:14px}h1{font-size:26px}} </style>
-<b>RUA-7　/　V3　·　GPT-6.3 Astra + Codex</b><h1>六项复测回放</h1>
-<p>最多 10 轮，每轮最多 32 个动作。03 玫瑰插瓶沿用上轮成功判定。点击视频播放完整过程，或选择轮次复核。</p>
-<p id="stamp">6 项任务　·　57 轮　·　458 个动作尝试</p><main></main>
-<script>
-const titles={'04':'六层麻将塔','05':'麻将多米诺','01':'托盘堆积木','02':'清扫麻将','06':'数字拼图','07':'双臂搬篮'}
-const notes={'04':'两立四平起步，检查塔的位置与稳定性','05':'横排起步，检查纵向排列与连倒','01':'核对先举后叠的顺序','02':'检查扫帚是否脱手、三张牌是否入碗','06':'核对 3、4、8 是否分别入槽','07':'双臂抬起并搬动篮子，杯子保持直立，方向不限'}
-const stats={'04':[10,78,229],'05':[10,100,273],'01':[10,75,239],'02':[10,92,153],'06':[10,74,180],'07':[7,39,61]}
-for(const [id,[rounds,moves,frames]] of Object.entries(stats)){
-const row={rounds,moves,frames,status:id==='07'?'人工确认成功':'已归档，待复核',videos:['full.mp4',...Array.from({length:rounds},(_,index)=>'round_'+String(index+1).padStart(2,'0')+'.mp4')]}
-let card=document.getElementById(id)
-if(!card){card=document.createElement('article');card.id=id;card.innerHTML='<small></small><h2>'+id+'　'+titles[id]+'</h2><p>'+notes[id]+'</p><div></div><section></section>';document.querySelector('main').append(card)}
-card.querySelector('small').textContent=row.status
-card.querySelector('div').textContent='已执行 '+row.rounds+' / 10 轮　·　'+row.moves+' 个动作　·　'+row.frames+' 帧'
-const area=card.querySelector('section')
-if(row.videos.length&&!area.querySelector('video')){
-area.innerHTML='<video controls preload="none"></video>'
-const player=area.firstChild
-player.poster=id+'/poster.jpg'
-player.playsInline=true
-player.src=id+'/full.mp4'
-for(const name of row.videos){const button=document.createElement('button');button.textContent=name==='full.mp4'?'完整回放':name==='partial.mp4'?'末段':'第 '+Number(name.slice(6,8))+' 轮';button.classList.toggle('selected',name==='full.mp4');button.onclick=()=>{document.querySelectorAll('video').forEach(v=>v.pause());area.querySelectorAll('button').forEach(b=>b.classList.toggle('selected',b===button));player.src=id+'/'+name;player.play()};area.append(button)}
-}
-}
-document.querySelectorAll('video').forEach(v=>v.addEventListener('play',()=>document.querySelectorAll('video').forEach(other=>{if(other!==v)other.pause()})))
-</script></html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RUA-7 · 仿真回放库</title>
+<meta name="description" content="浏览 RoboDojo 七项双臂操作任务的四版仿真录像，按任务对照完整过程和分轮回放。">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6f8;color:#152b3d;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+header{background:#102e37;color:white;padding:32px 0 28px}
+.wrap,main{width:min(1160px,92%);margin:auto}
+.brand,.meta,small{font-variant-numeric:tabular-nums}
+.brand{letter-spacing:1.7px;color:#8fe0cc;font-weight:700;font-size:13px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(27px,4vw,38px);margin:8px 0 2px}
+header p{color:#c5d9dd}
+nav,.tabs,.controls,.title,.row{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+nav,.title,.row{justify-content:space-between}
+nav{padding:22px 0 16px;border-bottom:1px solid #d6e1e5}
+button,select{font:inherit;color:#204555;background:#fff;border:1px solid #cddadf;border-radius:8px;padding:7px 13px;cursor:pointer}
+button[aria-pressed=true]{background:#006c5d;color:white;border-color:#006c5d}
+button:hover,select:hover{border-color:#006c5d}
+:focus-visible{outline:3px solid #e99534;outline-offset:2px}
+label,small,.meta,footer{color:#536977;font-size:14px}
+label select{margin-left:6px}
+.info{margin:20px 0 17px}
+.info p{margin-top:5px;color:#506675}
+h2{font-size:22px}
+h3{font-size:19px}
+#grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+#grid.single{grid-template-columns:minmax(0,780px);justify-content:center}
+article{background:white;border:1px solid #dce6e9;border-radius:16px;padding:19px;min-width:0}
+.tag{background:#e5f5ef;color:#026959;font-size:13px;border-radius:6px;padding:3px 9px}
+video{width:100%;display:block;aspect-ratio:4/3;object-fit:contain;background:#0e1d26;border-radius:10px;margin:12px 0}
+.meta{margin:5px 0}
+.note{margin-top:10px;color:#415863;font-size:14px}
+.share{border:0;color:#006c5d;padding:6px 2px}
+.controls button,.controls select{font-size:14px;padding:6px 10px}
+.controls select{max-width:155px}
+#notice{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);background:#102e37;color:white;padding:9px 18px;border-radius:9px;max-width:95%;overflow-wrap:anywhere}
+#notice:empty{display:none}
+footer{margin:24px 0 46px}
+@media(max-width:820px){#grid{grid-template-columns:1fr}.tabs{gap:6px}button,select{font-size:14px;padding:7px 10px}nav{gap:12px}article{padding:14px}header{padding:23px 0}.row{gap:5px}h3{font-size:17px}}
+</style></head>
+<body>
+<header><div class="wrap">
+<div class="brand">RUA-7　/　ROBODOJO</div>
+<h1>双臂操作仿真回放库</h1>
+<p>7 项任务　·　4 个版本　·　20 段完整回放　·　244 段分轮录像</p>
+</div></header>
+<main>
+<nav aria-label="版本与任务"><div class="tabs" id="tabs"></div><label>跨版本对比<select id="task" aria-label="按任务跨版本对比"><option value="">选择任务</option></select></label></nav>
+<div class="info"><div class="title"><h2 id="heading"></h2><small id="count"></small></div><p id="intro"></p></div>
+<section id="grid" aria-label="仿真录像"></section>
+<footer>录像按 10 FPS 播放。完整回放保留连续动作，分轮录像首尾含短暂停帧。动作数含尝试后被拒绝的指令。中断记录单列，不计入完整回放数量。</footer>
+<noscript>请开启 JavaScript 以浏览各版回放。</noscript>
+</main><div id="notice" role="status"></div>
+<script src="./replays.js"></script><script src="./gallery.js"></script>
+</body></html>
