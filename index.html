@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>RUA-7 · 仿真回放库</title>
-<meta name="description" content="浏览 RoboDojo 七项双臂操作任务的四版仿真录像，按任务对照完整过程和分轮回放。">
+<meta name="description" content="浏览 RoboDojo 七项双臂操作任务的五版仿真录像，按任务对照完整过程和分轮回放。">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f6f8;color:#152b3d;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif}
@@ -73,12 +73,12 @@ td,th{padding:8px 12px;text-align:left;border-bottom:1px solid #e0e8ed}th{backgr
 .compare td+td{border-left:1px solid #e0e8ed}
 .footnote{font-size:13px;color:#506675;margin:9px 0 23px}
 @media(max-width:680px){.run-table td,.run-table th{padding:8px 10px}.run-table tbody th,.compare thead th:first-child{width:103px}.compare th:first-child{position:sticky;left:0;box-shadow:1px 0 #dce5ea}.compare caption{padding-left:10px}.run-table.compare{min-width:730px}}
-</style></head>
+.inspect{margin:12px 0;display:flex;flex-wrap:wrap;gap:8px}.inspect a{font-size:14px;border-radius:8px;background:#e5f5ef;color:#006858;padding:7px 10px;text-decoration:none}.inspect a:first-child{background:#006c5d;color:white}.inspect a:hover{text-decoration:underline}</style></head>
 <body>
 <header><div class="wrap">
 <div class="brand">RUA-7　/　ROBODOJO</div>
 <h1>双臂操作仿真回放库</h1>
-<p>7 项任务　·　4 个版本　·　20 段完整回放　·　244 段分轮录像</p>
+<p>7 项任务　·　5 个版本　·　21 段完整回放　·　270 段分轮录像</p>
 </div></header>
 <main>
 <nav aria-label="版本与任务"><div class="tabs" id="tabs"></div><label>跨版本对比<select id="task" aria-label="按任务跨版本对比"><option value="">选择任务</option></select></label></nav>
@@ -91,6 +91,7 @@ td,th{padding:8px 12px;text-align:left;border-bottom:1px solid #e0e8ed}th{backgr
 <tr><td>V5 A</td><td>50</td><td>3</td><td>150</td><td>人工脚本和真实位姿，无模型调用</td></tr>
 <tr><td>V5 B</td><td>50</td><td>3</td><td>150</td><td>V4 输入加物体真实位姿与局部几何偏移</td></tr>
 <tr><td>V5 C</td><td>50</td><td>3</td><td>150</td><td>沿用 V4 输入</td></tr>
+<tr><td>V6</td><td>80</td><td>3</td><td>240</td><td>沿用 V5 C 输入，系统指令允许主动移动腕部相机观察</td></tr>
 </tbody></table></div>
 <p>模型组均使用 GPT-6.3 Astra + Codex，推理强度 medium。首轮只有当前画面。双臂同步动作计一次，返回空动作即停止。提示词由复现实验编写，录像下方的复核说明未作为任务指令发给模型。</p></details>
 <div class="info"><div class="title"><h2 id="heading"></h2><small id="count"></small></div><p id="intro"></p></div>
@@ -99,5 +100,5 @@ td,th{padding:8px 12px;text-align:left;border-bottom:1px solid #e0e8ed}th{backgr
 <footer>录像按 10 FPS 播放。完整回放保留连续动作，分轮录像首尾含短暂停帧。动作数含尝试后被拒绝的指令。中断记录单列，不计入完整回放数量。</footer>
 <noscript>请开启 JavaScript 以浏览各版回放。</noscript>
 </main><div id="notice" role="status"></div>
-<script src="./replays.js"></script><script src="./parameters.js?v=1"></script><script src="./summary.js?v=1"></script><script src="./gallery.js?v=3"></script>
+<script src="./replays.js?v=6"></script><script src="./parameters.js?v=6"></script><script src="./summary.js?v=6"></script><script src="./gallery.js?v=6"></script>
 </body></html>

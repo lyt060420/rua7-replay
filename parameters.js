@@ -7,19 +7,21 @@ const goals={
  '06':['Fit digits 3, 4 and 8 into their corresponding recesses.','将数字 3、4、8 嵌入各自对应的凹槽。'],
  '07':['Use both arms to lift and relocate the basket while keeping the cup upright inside.','用双臂抬起篮子并移到另一处，保持篮内的杯子直立。']
 }
-const limits={v2:[4,16,6000,'four'],v3:[10,32,40000,'ten'],v4:[50,3,40000,'50'],v5:[50,3,40000,'50']}
+const limits={v6:[80,3,40000,'80'],v2:[4,16,6000,'four'],v3:[10,32,40000,'ten'],v4:[50,3,40000,'50'],v5:[50,3,40000,'50']}
 const rejected={
+ 'v6/06':2,
  'v2/01':1,'v2/02':3,'v2/03':2,'v2/04':0,'v2/05':1,'v2/06':2,'v2/07':0,
  '01':1,'02':5,'04':1,'05':4,'06':4,'07':0,'v4/01':8,
  'v5/a01':0,'v5/b01':1,'v5/c01':2,'v5/a06':0,'v5/b06':0,'v5/c06':0,
  'extra/v3/05':0,'extra/v5/01':0,'extra/v5/06':0
 }
+const inspectionSystem="Simulated robot controller. You may actively inspect the current scene before acting or when uncertain. Either arm may move its wrist camera with ordinary move_eef commands to obtain a different viewpoint without touching objects. This is optional. A short nonempty move batch returns fresh images before your next decision. Empty moves ends the task. In the brief intent field describe the purpose of the motion, including what you want to see if inspecting. Return only JSON as requested."
 const controllerText="Act as the controller of a simulated RoboDojo dual arm robot. Only output a JSON object, no markdown or tools. Goal: TASK_INSTRUCTION You have {rounds} observation rounds with up to {limit} sequential actions each. You may command both arms simultaneously with a move of form {\"both\":[{\"arm\":\"left\",\"targets\":{...}},{\"arm\":\"right\",\"targets\":{...}}]}. Choose your own strategy from the images (head, left wrist, right wrist respectively, 640x480). Do not assume success. You may output multiple sequential move_eef calls before looking again. Reassess progress and correct errors. Output format {\"intent\":\"brief English description\",\"moves\":[{\"arm\":\"left\",\"targets\":{\"x\":0.0,\"y\":0.0,\"z\":0.9,\"pitch_deg\":0,\"roll_deg\":0,\"yaw_deg\":0,\"gripper\":1}}]}. Use either arm, absolute world meters, omit unchanged dimensions. Positions refer to gripping face center (finger depth 15mm); zero angles straight down, jaws close along world X at yaw 0, yaw positive around +Z. Gripper 1 fully open, 0 closed. Table z=0.765, command z >=0.773. Camera convention right down forward; K focal in px; camera_to_world maps camera to world. If a move did not execute the batch stopped there. Empty moves ends test. Do not report hidden reasoning. Recent actions and current state: "
 function parameters(row){
  const [english,chinese]=goals[row.task]
  const [rounds,limit,steps,words]=limits[row.version]
  const script=row.group==='a'
- const history=rounds===50
+ const history=rounds>=50
  const pose=row.group==='b'
  const failed=rejected[row.folder]
  const stop=row.partial?(script?'等待脚本超时':'接口响应中断'):script?'脚本结束':row.rounds===rounds?'达到轮数上限':'模型主动停止'
@@ -45,5 +47,5 @@ function parameters(row){
  <div class="budget"><span>上限 ${rounds} 轮 × ${limit} 动作</span><span>${script?'脚本控制':pose?'视觉 + 真实位姿':history?'前后两轮视觉':'当前三视角'}</span></div>
  <details class="spec"><summary>${script?'实验参数与执行记录':'实验参数与控制提示词'}</summary>
  <dl>${fields.map(([name,value])=>'<dt>'+name+'</dt><dd>'+value+'</dd>').join('')}</dl>
- ${script?'':'<details class="template"><summary>查看控制提示词模板</summary><p>英文为本次复现实验使用的固定文本。动态动作、观测、轮次和历史位姿以占位符表示。</p><strong>系统指令</strong><pre>Simulated robot controller. Return only JSON as requested.</pre><strong>每轮输入模板</strong><pre lang="en">'+prompt+'</pre></details>'}</details>`
+ ${script?'':'<details class="template"><summary>查看控制提示词模板</summary><p>英文为本次复现实验使用的固定文本。动态动作、观测、轮次和历史位姿以占位符表示。</p><strong>系统指令</strong><pre>'+(row.version==='v6'?inspectionSystem:'Simulated robot controller. Return only JSON as requested.')+'</pre><strong>每轮输入模板</strong><pre lang="en">'+prompt+'</pre></details>'}</details>`
 }

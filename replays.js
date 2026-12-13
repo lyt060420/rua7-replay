@@ -228,5 +228,6 @@ const runs = [
     "frames": 18,
     "rounds": 1,
     "moves": 2
-  }
+  },
+  {"version":"v6","task":"06","group":"","partial":false,"folder":"v6/06","frames":218,"rounds":26,"moves":43}
 ];

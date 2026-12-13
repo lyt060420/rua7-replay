@@ -4,10 +4,12 @@ const versions={
  v3:['V3 复测','六项复测','每项最多 10 轮，每轮最多 32 个动作。调整了麻将初始摆放，03 玫瑰插瓶沿用首轮结果。'],
  v4:['V4 托盘','托盘堆积木 · 增加视觉反馈','最多 50 轮，每轮最多 3 个动作。从第二轮开始同时提供上一轮和当前轮的头部、双腕画面与双臂位姿。'],
  v5:['V5 对照','托盘与拼图 · A/B/C 对照','A 组按脚本和真实位姿执行。B、C 组使用 GPT-6.3 Astra + Codex 和 V4 的观测方式，B 组另有物体真实位姿与局部几何偏移。每组每项展示一次完整运行。'],
+ v6:['V6 主动观察','数字拼图 · 主动观察','沿用 V5 C 的 06 场景与任务指令，允许模型主动移动腕部相机观察。第 16–17 轮左臂夹住数字 4，右腕连续靠近查看凹槽。第 26 轮右腕转动约 180° 复查。'],
  extra:['中断记录','中断记录','以下三次运行只保留了中断前的片段。重跑后的完整录像可在 V3 和 V5 中查看。']
 }
 const groups={a:'A 组 · 脚本控制',b:'B 组 · 视觉与真实位姿',c:'C 组 · 视觉基线'}
 const notes={
+ 'v6/06':'模型主动观察后仍误判入槽，严格入槽 0/3。观察片段左侧为慢放的头部录像，右侧为决策时的腕部快照。',
  '01':'观察托盘抬起和积木堆叠的先后顺序。',
  '02':'观察三张牌进入簸箕后，是否被送入碗中。',
  '03':'观察花茎是否进入瓶口，以及松开夹爪后的状态。',
@@ -50,6 +52,7 @@ function card(row,initial=0){
  find('.meta').textContent=(row.partial?'':'运行 '+duration(runMillis[row.folder])+'　·　')+row.rounds+' 轮　·　'+row.moves+' 次动作请求　·　回放 '+(row.frames/10).toFixed(1)+' 秒'
  find('.note').insertAdjacentHTML('beforebegin',parameters(row))
  find('.note').textContent=row.partial?'仅包含中断前的 '+row.rounds+' 轮。':notes[row.folder]||(row.version==='v3'&&row.task==='07'?'人工确认成功。':'')+notes[row.task]
+ if(row.version==='v6')find('.meta').insertAdjacentHTML('afterend','<div class="inspect"><a href="./v6/06/">逐轮三视角复核 ↗</a><a href="./v6/06/observe06.mp4">1–3 轮 · 双腕观察</a><a href="./v6/06/inspect4.mp4">15–17 轮 · 右腕靠近</a><a href="./v6/06/check06.mp4">24–26 轮 · 转腕复查</a></div>')
  const video=find('video')
  video.poster=base+'start.jpg'
  video.setAttribute('aria-label',titleOf(row)+' '+title)
