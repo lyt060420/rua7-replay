@@ -59,6 +59,20 @@ pre{font:13px/1.6 ui-monospace,monospace;background:#f4f7f8;padding:10px;border-
 .overview{margin-top:6px}.overview[open]{padding-bottom:12px;border-bottom:1px solid #dce5ea}
 .overview div{overflow:auto}table{width:100%;min-width:570px;border-collapse:collapse;background:white;margin:4px 0 10px}
 td,th{padding:8px 12px;text-align:left;border-bottom:1px solid #e0e8ed}th{background:#e1efed}
+.table-scroll{border:1px solid #d5e1e5;border-radius:13px;overflow-x:auto;background:#fff}
+.run-table{min-width:0;margin:0;font-size:14px;line-height:1.55;font-variant-numeric:tabular-nums}
+.run-table caption{text-align:left;padding:13px 16px;background:#153943;color:#fff;font-weight:600;font-size:16px}
+.run-table td,.run-table th{vertical-align:top;padding:8px 15px}
+.run-table tbody th{background:#f5f9fa;color:#375665;width:176px;font-weight:500}
+.run-table .timing>*{background:#eaf6f2;color:#09584e;font-weight:600}
+.run-table .taskTime td{color:#556a78}
+.run-table .taskTime b{color:#163644}
+.run-table tr:last-child>*{border-bottom:none}
+.run-table.compare{min-width:815px;table-layout:fixed}
+.compare thead th:first-child{width:170px}
+.compare td+td{border-left:1px solid #e0e8ed}
+.footnote{font-size:13px;color:#506675;margin:9px 0 23px}
+@media(max-width:680px){.run-table td,.run-table th{padding:8px 10px}.run-table tbody th,.compare thead th:first-child{width:103px}.compare th:first-child{position:sticky;left:0;box-shadow:1px 0 #dce5ea}.compare caption{padding-left:10px}.run-table.compare{min-width:730px}}
 </style></head>
 <body>
 <header><div class="wrap">
@@ -80,9 +94,10 @@ td,th{padding:8px 12px;text-align:left;border-bottom:1px solid #e0e8ed}th{backgr
 </tbody></table></div>
 <p>模型组均使用 GPT-6.3 Astra + Codex，推理强度 medium。首轮只有当前画面。双臂同步动作计一次，返回空动作即停止。提示词由复现实验编写，录像下方的复核说明未作为任务指令发给模型。</p></details>
 <div class="info"><div class="title"><h2 id="heading"></h2><small id="count"></small></div><p id="intro"></p></div>
+<div id="versionSummary"></div>
 <section id="grid" aria-label="仿真录像"></section>
 <footer>录像按 10 FPS 播放。完整回放保留连续动作，分轮录像首尾含短暂停帧。动作数含尝试后被拒绝的指令。中断记录单列，不计入完整回放数量。</footer>
 <noscript>请开启 JavaScript 以浏览各版回放。</noscript>
 </main><div id="notice" role="status"></div>
-<script src="./replays.js"></script><script src="./parameters.js?v=1"></script><script src="./gallery.js?v=2"></script>
+<script src="./replays.js"></script><script src="./parameters.js?v=1"></script><script src="./summary.js?v=1"></script><script src="./gallery.js?v=3"></script>
 </body></html>

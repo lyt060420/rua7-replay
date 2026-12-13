@@ -47,7 +47,7 @@ function card(row,initial=0){
  const find=selector=>box.querySelector(selector)
  find('h3').textContent=title
  find('.tag').textContent=titleOf(row)+(row.partial?' · 中断':'')
- find('.meta').textContent='实际 '+row.rounds+' 轮　·　'+row.moves+' 次动作请求　·　'+(row.frames/10).toFixed(1)+' 秒'
+ find('.meta').textContent=(row.partial?'':'运行 '+duration(runMillis[row.folder])+'　·　')+row.rounds+' 轮　·　'+row.moves+' 次动作请求　·　回放 '+(row.frames/10).toFixed(1)+' 秒'
  find('.note').insertAdjacentHTML('beforebegin',parameters(row))
  find('.note').textContent=row.partial?'仅包含中断前的 '+row.rounds+' 轮。':notes[row.folder]||(row.version==='v3'&&row.task==='07'?'人工确认成功。':'')+notes[row.task]
  const video=find('video')
@@ -92,6 +92,7 @@ function render(){
  el('heading').textContent=task?tasks[task]+' · 跨版本对比':versions[version][1]
  el('intro').textContent=task?'按版本顺序展示该任务的所有正式回放。各版本的场景、动作预算和输入信息可能不同。':versions[version][2]
  el('count').textContent=selected.length+' 段'+(version==='extra'&&!task?'中断记录':'完整回放')+'　/　'+selected.reduce((sum,row)=>sum+row.rounds,0)+' 轮'
+ el('versionSummary').innerHTML=task||version==='extra'?'':versionSummary(version,selected)
  const grid=el('grid')
  grid.classList.toggle('single',selected.length===1)
  grid.replaceChildren()
