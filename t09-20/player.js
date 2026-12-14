@@ -23,8 +23,81 @@ function show(i){
  $('moves').textContent=JSON.stringify({moves:a.moves,feedback:a.feedback},null,2)
 }
 rows.forEach((a,i)=>{let b=document.createElement('button');b.textContent=a.round;b.onclick=()=>show(i);$('tabs').append(b);$('part').add(new Option('第 '+a.round+' 轮',a.round))})
-function play(n){$('part').value=String(n);v.src=n?'round_'+String(n).padStart(2,'0')+'.mp4':'full.mp4';v.poster=(n?n-1:0)+'_cam_head.jpg';v.defaultPlaybackRate=v.playbackRate=Number($('speed').value);if(n)show(n-1);v.play().catch(()=>{})}
-$('again').onclick=()=>{v.currentTime=0;v.play()}
+let pending,localURL,want=false,source
+function resumeVideo(){
+ v.playbackRate=Number($('speed').value)
+ v.play().catch(()=>{if(!pending)$('again').textContent='点击播放'})
+}
+function direct(){
+ pending?.abort()
+ pending=null
+ v.src=source
+ $('buffer').textContent='在线播放中'
+ $('again').textContent='重播'
+ $('direct').hidden=true
+ if(want)resumeVideo()
+}
+async function play(n,auto=true){
+ pending?.abort()
+ const request=new AbortController()
+ pending=request
+ want=auto
+ v.pause()
+ v.removeAttribute('src')
+ v.load()
+ if(localURL)URL.revokeObjectURL(localURL)
+ localURL=null
+ $('part').value=String(n)
+ const file=n?'round_'+String(n).padStart(2,'0'):'full'
+ source=file+$('quality').value+'.mp4'
+ $('download').href=file+'.mp4'
+ v.poster=(n?n-1:0)+'_cam_head.jpg'
+ if(n)show(n-1)
+ $('direct').hidden=false
+ $('again').textContent=want?'取消自动播放':'加载完播放'
+ $('buffer').textContent='正在缓冲…'
+ const timer=setTimeout(()=>{if(pending===request)direct()},45000)
+ try{
+  const res=await fetch(source,{signal:request.signal})
+  if(!res.ok||!res.body)throw Error()
+  const total=Number(res.headers.get('content-length')),reader=res.body.getReader(),chunks=[]
+  let bytes=0
+  while(true){
+   const {value,done}=await reader.read()
+   if(pending!==request)return
+   if(done)break
+   chunks.push(value)
+   bytes+=value.length
+   $('buffer').textContent='正在缓冲 '+(total?Math.floor(bytes*100/total)+'%':Math.ceil(bytes/1024)+' KB')
+  }
+  if(!bytes||(total&&bytes!==total))throw Error()
+  localURL=URL.createObjectURL(new Blob(chunks,{type:'video/mp4'}))
+  pending=null
+  v.src=localURL
+  $('buffer').textContent='已完整缓冲 · '+(bytes/1000000).toFixed(2)+' MB'
+  $('direct').hidden=true
+  $('again').textContent='播放'
+  if(want)resumeVideo()
+ }catch(e){if(pending===request)direct()}
+ finally{clearTimeout(timer)}
+}
+$('direct').onclick=()=>{want=true;direct()}
+$('again').onclick=()=>{
+ if(pending){want=!want;$('again').textContent=want?'取消自动播放':'加载完播放';return}
+ v.currentTime=0;resumeVideo()
+}
+v.onplaying=()=>{$('again').textContent='重播'}
+v.onloadedmetadata=()=>{v.playbackRate=Number($('speed').value)}
+v.onerror=()=>{if(localURL&&v.src===localURL)direct();else if(!pending)$('buffer').textContent='无法播放，请下载原片'}
+$('quality').onchange=()=>play(Number($('part').value),!v.paused||!!pending&&want)
+for(const [id,delta] of [['prevFrame',-1],['nextFrame',1]]){
+ $(id).onclick=()=>{
+  if(!Number.isFinite(v.duration))return
+  v.pause()
+  v.currentTime=Math.max(0,Math.min(v.duration-.05,(Math.floor(v.currentTime*10+.001)+delta+.5)/10))
+ }
+}
+play(0,false)
 $('part').onchange=()=>play(Number($('part').value))
 $('speed').onchange=()=>v.playbackRate=Number($('speed').value)
 $('view').onchange=()=>show(selected)
