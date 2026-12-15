@@ -1,0 +1,115 @@
+const $=id=>document.getElementById(id), v=$('movie'), rows=trial.rows,r=trial.report
+const reasons={round_limit:'达到决策轮数上限',tick_limit:'达到控制步上限',model_stop:'模型主动停止',native_success:'原生判定成功',native_stop:'环境终止',controller_interruption:'控制器中断'}
+$('stats').textContent=trial.decisions+' 次模型决策 · '+rows.length+' 轮动作 · '+r.moves+' 次动作执行 · '+r.ticks+' 个控制步'
+$('clock').textContent=Math.floor(trial.seconds/60)+' 分 '+trial.seconds%60+' 秒（首次观测就绪至结束，含推理和执行） · 仿真时间 '+(r.ticks/30).toFixed(2)+' 秒'
+$('outcome').textContent=(r.success?'插入成功':'未通过插入判定')+' · '+reasons[r.reason]+'。插销和底座首尾净位移分别为 '+trial.peg+' 和 '+trial.socket+' 毫米。'
+$('prompt').textContent=trial.system+'\n\n'+trial.prompt+'{最近两轮动作}{当前状态} Round {当前轮次} of 80.\n\n[第 2 轮起追加] Images 1-3: previous observation. Images 4-6: current observation. Both sets are head, left wrist, right wrist. Previous arm states: {上轮双掌及手指状态}'
+const positions=document.createElement('table')
+$('motion').after(positions)
+const xyz=a=>a.map(v=>v.toFixed(3)).join(' / ')
+let selected=0
+function show(i){
+ selected=i
+ let a=rows[i],key=$('view').value
+ Array.from($('tabs').children).forEach((e,j)=>e.setAttribute('aria-pressed',String(i===j)))
+ $('intent').textContent='第 '+a.round+' 轮 · '+a.intent
+ $('before').src=i+'_cam_'+key+'.jpg'
+ $('after').src=(i+1)+'_cam_'+key+'.jpg'
+ $('motion').textContent=(a.end-a.start)+' 个控制步 · 左腕移动 '+a.left+' mm · 右腕移动 '+a.right+' mm · 插销净位移 '+a.peg+' mm · 底座净位移 '+a.socket+' mm'
+ positions.innerHTML='<caption>轮末掌心 · 世界坐标 X / Y / Z（米）</caption><tbody>'+['left','right'].map(k=>{
+ const p=a.palms[k]
+ return '<tr><th>'+(k==='left'?'左掌':'右掌')+'<br>差 '+p.error+' mm</th><td>目标　'+xyz(p.target)+'<br>实测　'+xyz(p.actual)+'</td></tr>'
+ }).join('')+'</tbody>'
+ $('moves').textContent=JSON.stringify({moves:a.moves,feedback:a.feedback},null,2)
+}
+rows.forEach((a,i)=>{let b=document.createElement('button');b.textContent=a.round;b.onclick=()=>show(i);$('tabs').append(b);$('part').add(new Option('第 '+a.round+' 轮',a.round))})
+let pending,localURL,want=false,source
+function resumeVideo(){
+ v.playbackRate=Number($('speed').value)
+ v.play().catch(()=>{if(!pending)$('again').textContent='点击播放'})
+}
+function direct(){
+ pending?.abort()
+ pending=null
+ v.src=source
+ $('buffer').textContent='在线播放中'
+ $('again').textContent='重播'
+ $('direct').hidden=true
+ if(want)resumeVideo()
+}
+async function play(n,auto=true){
+ pending?.abort()
+ const request=new AbortController()
+ pending=request
+ want=auto
+ v.pause()
+ v.removeAttribute('src')
+ v.load()
+ if(localURL)URL.revokeObjectURL(localURL)
+ localURL=null
+ $('part').value=String(n)
+ const file=n?'round_'+String(n).padStart(2,'0'):'full'
+ source=file+$('quality').value+'.mp4'
+ $('download').href=file+'.mp4'
+ v.poster=(n?n-1:0)+'_cam_head.jpg'
+ if(n)show(n-1)
+ $('direct').hidden=false
+ $('again').textContent=want?'取消自动播放':'加载完播放'
+ $('buffer').textContent='正在缓冲…'
+ const timer=setTimeout(()=>{if(pending===request)direct()},45000)
+ try{
+  const res=await fetch(source,{signal:request.signal})
+  if(!res.ok||!res.body)throw Error()
+  const total=Number(res.headers.get('content-length')),reader=res.body.getReader(),chunks=[]
+  let bytes=0
+  while(true){
+   const {value,done}=await reader.read()
+   if(pending!==request)return
+   if(done)break
+   chunks.push(value)
+   bytes+=value.length
+   $('buffer').textContent='正在缓冲 '+(total?Math.floor(bytes*100/total)+'%':Math.ceil(bytes/1024)+' KB')
+  }
+  if(!bytes||(total&&bytes!==total))throw Error()
+  localURL=URL.createObjectURL(new Blob(chunks,{type:'video/mp4'}))
+  pending=null
+  v.src=localURL
+  $('buffer').textContent='已完整缓冲 · '+(bytes/1000000).toFixed(2)+' MB'
+  $('direct').hidden=true
+  $('again').textContent='播放'
+  if(want)resumeVideo()
+ }catch(e){if(pending===request)direct()}
+ finally{clearTimeout(timer)}
+}
+$('direct').onclick=()=>{want=true;direct()}
+$('again').onclick=()=>{
+ if(pending){want=!want;$('again').textContent=want?'取消自动播放':'加载完播放';return}
+ v.currentTime=0;resumeVideo()
+}
+v.onplaying=()=>{$('again').textContent='重播'}
+v.onloadedmetadata=()=>{v.playbackRate=Number($('speed').value)}
+v.onerror=()=>{if(localURL&&v.src===localURL)direct();else if(!pending)$('buffer').textContent='无法播放，请下载原片'}
+$('quality').onchange=()=>play(Number($('part').value),!v.paused||!!pending&&want)
+for(const [id,delta] of [['prevFrame',-1],['nextFrame',1]]){
+ $(id).onclick=()=>{
+  if(!Number.isFinite(v.duration))return
+  v.pause()
+  v.currentTime=Math.max(0,Math.min(v.duration-.05,(Math.floor(v.currentTime*10+.001)+delta+.5)/10))
+ }
+}
+play(0,false)
+$('part').onchange=()=>play(Number($('part').value))
+$('speed').onchange=()=>v.playbackRate=Number($('speed').value)
+$('view').onchange=()=>show(selected)
+$('watch').onclick=()=>{play(selected+1);$('replay').scrollIntoView()}
+$('grasp').onclick=()=>play(27)
+$('insert').onclick=()=>play(51)
+$('view').value='right_wrist'
+show(0)
+
+for(const n of [27,28,29,30,31,43]){
+ const button=document.createElement('button')
+ button.textContent='看第 '+n+' 轮右腕'
+ button.onclick=()=>{$('view').value='right_wrist';show(n-1);$('rounds').scrollIntoView()}
+ $('jump').append(button)
+}
